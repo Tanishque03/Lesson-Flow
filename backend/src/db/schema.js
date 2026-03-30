@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import { integer, varchar, timestamp } from "drizzle-orm/pg-core";
 
-const { pgTable } = require("drizzle-orm/pg-core");
+import { pgTable } from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp('created_at').defaultNow().notNull(),
