@@ -6,6 +6,7 @@ import { useState } from "react";
 import Select from "../../components/ui/layout/Select.jsx";
 import { DEPARTMENTS } from "../../constants/DEPARTMENTS.js";
 import { SUBJECTS } from "../../constants/SUBJECT.js"; 
+import SubjectTable from "../../components/Layout/SubjectTable.jsx";
 
 const DEPT_OPTIONS = [
   ...DEPARTMENTS.map((d) => ({ value: d.value, label: d.label })),
@@ -74,7 +75,7 @@ export default function SubjectsList() {
 
       {/* Table */}
       <div className="rounded-lg border border-border overflow-hidden">
-        <table className="min-w-full text-sm">
+        {/* <table className="min-w-full text-sm">
           <thead className="bg-muted text-muted-foreground">
             <tr>
                <th className="px-4 py-3 text-left font-medium">Code</th>
@@ -116,12 +117,11 @@ export default function SubjectsList() {
               ))
             )}
           </tbody>
-        </table>
+        </table> */}
+        <SubjectTable data={filtered} />
 
         {/* Footer count */}
-        <div className="px-4 py-2.5 border-t border-border bg-muted/40 text-xs text-muted-foreground">
-          Showing {filtered.length} of {SUBJECTS.length} subjects
-        </div>
+     
       </div>
     </ListView>
   );

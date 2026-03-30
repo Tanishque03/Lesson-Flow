@@ -1,135 +1,92 @@
-import React, { useState, useMemo } from "react";
-import { useTable, useSortBy, usePagination, useGlobalFilter } from "@tanstack/react-table";
-import { SUBJECTS } from "../constants/subjects";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
-export default function SubjectTable() {
-  const data = useMemo(() => SUBJECTS, []);
-  
-  const columns = useMemo(() => [
-    {
-      Header: "Subject",
-      accessor: "name",
-    },
-    {
-      Header: "Department",
-      accessor: "department",
-    },
-    {
-      Header: "State",
-      accessor: "state",
-      Cell: ({ value }) => (
-        <span className={value === "active" ? "text-green-600" : "text-destructive"}>
-          {value}
-        </span>
-      ),
-    },
-  ], []);
+const PAGE_SIZE = [5,10];
 
-  const [globalFilter, setGlobalFilter] = useState("");
+export default function SubjectTable({data}) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-    page,
-    nextPage,
-    previousPage,
-    canNextPage,
-    canPreviousPage,
-    pageOptions,
-    state,
-    setGlobalFilter: setFilter
-  } = useTable(
-    {
-      columns,
-      data,
-      initialState: { pageIndex: 0, pageSize: 5 },
-      globalFilter: (rows, columnIds, filterValue) => {
-        return rows.filter((row) =>
-          columnIds.some((col) =>
-            String(row.values[col]).toLowerCase().includes(filterValue.toLowerCase())
-          )
-        );
-      },
-    },
-    useGlobalFilter,
-    useSortBy,
-    usePagination
-  );
+  const totalPages = Math.ceil(data.length/ pageSize);
+  const paginatedData = data.slice((page - 1) * pageSize, page * pageSize);
+
+  const handlePageSize = (e) => {
+    setPageSize(Number(e.target.value));
+    setPage(1); // Reset to first page when page size changes
+  };
 
   return (
-    <div className="overflow-x-auto">
-      {/* Global Filter */}
-      <input
-        value={globalFilter}
-        onChange={(e) => {
-          setGlobalFilter(e.target.value);
-          setFilter(e.target.value);
-        }}
-        placeholder="Search subjects..."
-        className="border border-border rounded-md px-3 py-2 mb-3 w-full max-w-sm"
-      />
-
-      <table {...getTableProps()} className="min-w-full border border-border divide-y divide-border rounded-md">
-        <thead className="bg-muted text-muted-foreground text-left text-sm">
-          {headerGroups.map((headerGroup) => (
-            <tr {...headerGroup.getHeaderGroupProps()}>
-              {headerGroup.headers.map((column) => (
-                <th
-                  {...column.getHeaderProps(column.getSortByToggleProps())}
-                  className="px-4 py-2 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1">
-                    {column.render("Header")}
-                    {column.isSorted ? (
-                      column.isSortedDesc ? <ChevronDown size={14} /> : <ChevronUp size={14} />
-                    ) : null}
-                  </div>
-                </th>
-              ))}
-            </tr>
-          ))}
+    <div className="rounded-lg border border-border overflow-hidden">
+      <table className="min-w-full text-sm">
+        <thead className="bg-muted text-muted-foreground">
+          <tr>
+            <th className="px-4 py-3 text-left font-medium">Code</th>
+            <th className="px-4 py-3 text-left font-medium">Name</th>
+            <th className="px-4 py-3 text-left font-medium">Department</th>
+            <th className="px-4 py-3 text-left font-medium">Description</th>
+          </tr>
         </thead>
-
-        <tbody {...getTableBodyProps()} className="bg-background divide-y divide-border text-sm">
-          {page.map((row) => {
-            prepareRow(row);
-            return (
-              <tr {...row.getRowProps()}>
-                {row.cells.map((cell) => (
-                  <td {...cell.getCellProps()} className="px-4 py-2">
-                    {cell.render("Cell")}
-                  </td>
-                ))}
+        <tbody className="divide-y divide-border bg-card">
+          {paginatedData === 0 ? (
+            <tr>
+              <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                No Subject Found...
+              </td>
+            </tr>
+          ): (
+            paginatedData.map((subject) => (
+              <tr key={subject.id} className="hover:bg-accent/50 transition-colors">
+                <td className="px-4 py-3">
+                  <span className="px-2 py-1 rounded text-xs font-bold bg-red-500 text-white">
+                    {subject.code}
+                  </span>
+                </td>
+                <td className="px-4 py-3 font-medium text-foreground">{
+                  subject.name}
+                </td>
+                <td className="px-4 py-3">
+                  <span className="px-2 py-1 rounded text-xs bg-muted text-muted-foreground">
+                    {subject.department}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-muted-foreground max-w-xs truncate">
+                  {subject.description}
+                </td>
               </tr>
-            );
-          })}
+            ))
+          )}
         </tbody>
       </table>
+      {/*Footer*/}
+      <div className="px-4 py-2.5 border-t border-border bg-muted/40 flex items-center justify-between text-xs text-muted-foreground">
+          <span>{data.length} row(s)</span>
 
-      {/* Pagination */}
-      <div className="mt-3 flex justify-between items-center">
-        <button
-          onClick={() => previousPage()}
-          disabled={!canPreviousPage}
-          className="px-3 py-1 border rounded-md disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span>
-          Page {state.pageIndex + 1} of {pageOptions.length}
-        </span>
-        <button
-          onClick={() => nextPage()}
-          disabled={!canNextPage}
-          className="px-3 py-1 border rounded-md disabled:opacity-50"
-        >
-          Next
-        </button>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <span>Rows per page</span>
+              <select 
+                value={pageSize}
+                onChange={handlePageSize}
+                className="border border-border rouded px-2 py-1 bg-background text-foreground text-xs"
+                >
+                  {PAGE_SIZE.map((s) =>(
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+              </select>
+            </div>
+            <span>Page {page} of {totalPages}</span>
+            <div className="flex items-center gap-1">
+                  <button onClick={()=> setPage(1)} disabled= {page ===1} className="disabled:opacity-40 px-1">"</button>
+                  <button onClick={()=> setPage((p) => p-1)} disabled= {page ===1} className="disabled:opacity-40 px-1">
+                    <ChevronLeft size={14}/>
+                  </button>
+                  <button onClick={()=> setPage((p) => p+1)} disabled= {page === totalPages} className="disabled:opacity-40 px-1"></button>
+                  <button onClick={()=> setPage(totalPages)} disabled= {page === totalPages} className="disabled:opacity-40 px-1">
+                    <ChevronRight size={14}/>
+                  </button>
+            </div>
+          </div>
       </div>
     </div>
-  );
-}
+  )
+};
