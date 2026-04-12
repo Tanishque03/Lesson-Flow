@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
+// import { Menu } from "lucide-react";
 import Sidebar from "./Sidebar.jsx";
 
 function usePageTitle() {
@@ -16,17 +16,11 @@ export default function Layout() {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      <Sidebar isOpen={isOpen} />
+      <Sidebar isOpen={isOpen} onToggle={() => setIsOpen((prev) => !prev)} />
 
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Topbar */}
         <header className="h-14 min-h-14 bg-card border-b border-border flex items-center px-4 gap-3">
-          <button
-            onClick={() => setIsOpen((prev) => !prev)}
-            className="p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            <Menu size={18} />
-          </button>
           <span className="text-sm font-medium text-foreground">{pageTitle}</span>
         </header>
 
@@ -38,3 +32,11 @@ export default function Layout() {
     </div>
   );
 }
+
+
+{/* <button
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            <Menu size={18} />
+          </button> */}

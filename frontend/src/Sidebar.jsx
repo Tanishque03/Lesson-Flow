@@ -1,7 +1,8 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { routesConfig } from "./routes.config.jsx";
 
-export default function Sidebar({ isOpen }) {
+export default function Sidebar({ isOpen, onToggle }) {
+  console.log("onToggle received:", typeof onToggle);
   const location = useLocation();
 
   const isActive = (route) => {
@@ -20,8 +21,11 @@ export default function Sidebar({ isOpen }) {
       `}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-3 h-14 border-b border-sidebar-border">
-        <div className="w-7 h-7 min-w-7 bg-sidebar-primary rounded-lg flex items-center justify-center">
+      <button
+        onClick={onToggle}
+        className="flex items-center gap-3 px-3 h-14 w-full border-b border-sidebar-border hover:bg-sidebar-accent transition-colors"
+>
+        <div className="w-7 h-7 min-w-[28px] shrink-0 bg-sidebar-primary rounded-lg flex items-center justify-center cursor-pointer">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
             <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
@@ -29,12 +33,12 @@ export default function Sidebar({ isOpen }) {
             <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
           </svg>
         </div>
-        {isOpen && (
-          <span className="text-sm font-medium text-sidebar-foreground whitespace-nowrap">
-            My App
-          </span>
-        )}
-      </div>
+      {isOpen && (
+        <span className="text-sm font-medium text-sidebar-foreground whitespace-nowrap">
+          LessonFlow
+        </span>
+  )}
+</button>
 
       {/* Nav */}
       <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">

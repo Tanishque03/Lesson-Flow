@@ -1,10 +1,12 @@
-require("dotenv").config();
+import { defineConfig } from "drizzle-kit";
+import dotenv from "dotenv";
+dotenv.config();
 
-module.exports = {
+export default defineConfig({
   schema: "./src/db/schema.js",
   out: "./src/drizzle",
-  dialect: "postgresql",  
+  dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL,  
+    url: process.env.DATABASE_URL,
   },
-};
+});

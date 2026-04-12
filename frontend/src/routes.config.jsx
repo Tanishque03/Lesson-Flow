@@ -1,4 +1,4 @@
-import { Home, BookOpen, Users, Settings } from "lucide-react";
+import { Home, BookOpen, Users, Settings, BookIcon } from "lucide-react";
 
 export const routesConfig = [
   {
@@ -14,10 +14,10 @@ export const routesConfig = [
     icon: <BookOpen size={18} />,
   },
   {
-    name: "Users",
-    label: "Users",
-    path: "/users",
-    icon: <Users size={18} />,
+    name: "Classes",
+    label: "Classes",
+    path: "/classes",
+    icon: <BookIcon size={18} />,
   },
   {
     name: "Settings",

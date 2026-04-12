@@ -1,16 +1,14 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
+
 import ListView from "../../components/ui/views/ListView.jsx";
 import Breadcrumb from "../../components/ui/layout/breadcrumb.jsx";
-import { useState } from "react";
 import Select from "../../components/ui/layout/Select.jsx";
-import { DEPARTMENTS } from "../../constants/DEPARTMENTS.js";
-import { SUBJECTS } from "../../constants/SUBJECT.js"; 
 import SubjectTable from "../../components/Layout/SubjectTable.jsx";
-
-const DEPT_OPTIONS = [
-  ...DEPARTMENTS.map((d) => ({ value: d.value, label: d.label })),
-];
+import { useSubjects } from "../../hooks/useSubjects.js";
+import { useDepartments } from "../../hooks/useDepartments.js";
+import { useDebounce } from "../../hooks/useDebounce.js";
 
 const STATUS_BADGE = {
   active: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -20,12 +18,46 @@ const STATUS_BADGE = {
 export default function SubjectsList() {
   const [searchValue, setSearchValue] = useState("");
   const [selectedDept, setSelectedDept] = useState({ value: "all", label: "All Departments" });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
-  const filtered = SUBJECTS.filter((s) => {
-    const matchesSearch = s.name.toLowerCase().includes(searchValue.toLowerCase());
-    const matchesDept = selectedDept.value === "all" || s.department === selectedDept.value;
-    return matchesSearch && matchesDept;
-  });
+  const debouncedSearch = useDebounce(searchValue, 500);
+
+
+  const { data: deptData } = useDepartments();
+const DEPT_OPTIONS = [
+  { value: "all", label: "All Departments" },
+  ...(deptData?.data ?? []).map((d) => ({
+    value: d.name,   // use name since backend filters by name
+    label: d.name,
+  })),
+];
+
+const filters = [
+  ...(debouncedSearch ? [{field: "name", value: debouncedSearch}] : [] ),
+  ...(selectedDept.value !== "all" ? [{field: "department", value: selectedDept.value}] : [] ),
+];
+
+  const {data , isLoading, isError} = useSubjects(
+    {currentPage: page, pageSize},
+    filters
+  );
+
+  const handleSearchChange = (e) => {
+    setSearchValue(e.target.value);
+  };
+
+  const handleDeptChange = (dept) => {
+    setSelectedDept(dept);
+    setPage(1);
+  };
+
+  useEffect(() => {
+    setPage(1);
+}, [debouncedSearch]);
+
+  const subjects = data?.data ?? [];
+  const total = data?.total ?? 0;
 
   return (
     <ListView
@@ -45,80 +77,50 @@ export default function SubjectsList() {
       <div className="intro-row mb-4">
         <div className="actions-row">
           {/* Search */}
-          <div className="search-field">
-            <Search className="search-icon" />
-            <input
-              type="text"
-              placeholder="Subject name"
-              className="
+          <div className="flex gap-2 sm:grid-cols-2">  
+            <div className="search-field">
+              <Search className="search-icon" />
+              <input
+                type="text"
+                placeholder="Subject name"
+                className="
                 w-full pl-9 pr-3 py-2 text-sm rounded-md
                 border border-border bg-background text-foreground
                 placeholder:text-muted-foreground
                 transition-all duration-150
                 outline-none
                 focus:border-primary focus:ring-2 focus:ring-primary/25
-              "
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div>
+                "
+                value={searchValue}
+                onChange={(e) => handleSearchChange(e)}
+                />
+            </div>
 
-          {/* Department filter */}
-          <Select
-            options={DEPT_OPTIONS}
-            placeholder="All Departments"
-            value={selectedDept}
-            onChange={setSelectedDept}
-          />
+            {/* Department filter */}
+            <Select
+              options={DEPT_OPTIONS}
+              placeholder="All Departments"
+              value={selectedDept}
+              onChange={handleDeptChange}
+              />
+          </div>
         </div>
       </div>
 
       {/* Table */}
       <div className="rounded-lg border border-border overflow-hidden">
-        {/* <table className="min-w-full text-sm">
-          <thead className="bg-muted text-muted-foreground">
-            <tr>
-               <th className="px-4 py-3 text-left font-medium">Code</th>
-                <th className="px-4 py-3 text-left font-medium">Name</th>
-                <th className="px-4 py-3 text-left font-medium">Department</th>
-                <th className="px-4 py-3 text-left font-medium">Description</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border bg-card">
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
-                  No subjects found.
-                </td>
-              </tr>
-            ) : (
-              filtered.map((subject) => (
-                <tr
-                  key={subject.id}
-                  className="hover:bg-accent/50 transition-colors"
-                >
-                  <td className="px-4 py-3">
-                    <span className="px-2 py-1 rounded text-xs font-bold bg-red-500 text-white">
-                      {subject.code}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-medium text-foreground">
-                    {subject.name}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="px-2 py-1 rounded text-xs bg-muted text-muted-foreground">
-                      {subject.department}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground text-sm max-w-xs truncate">
-                    {subject.description}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table> */}
-        <SubjectTable data={filtered} />
+        
+        {isLoading && <p className=" text-sm text-muted-foreground py-4">Loading...</p>}
+        {isError && <p className="text-sm text-destructive py-4">Failed to load Subjects.</p>}
+        {!isLoading && !isError && <div className="overflow-x-auto">
+              <SubjectTable 
+                data = {subjects}
+                page = {page}
+                setPage = {setPage}
+                pageSize = {pageSize}
+                setPageSize = {setPageSize}
+                total = {total} />
+                </div>}
 
         {/* Footer count */}
      
